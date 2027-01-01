@@ -30,9 +30,9 @@ export default function UpgradeMenu({ upgrades, onSelect, playerWeapons, playerA
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: '100%', opacity: 0 }}
         transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-        className="w-[98%] max-w-[1440px] space-ui-bg border border-cyan-500/50 rounded-2xl p-4 sm:p-5 md:p-6 flex flex-col shadow-[0_0_60px_rgba(0,0,0,0.95)] select-none pointer-events-auto max-h-[85vh] overflow-y-auto scrollbar-thin"
+        className="w-[98%] max-w-[1440px] space-ui-bg border border-cyan-500/50 rounded-2xl p-3.5 sm:p-5 md:p-6 flex flex-col shadow-[0_0_60px_rgba(0,0,0,0.95)] select-none pointer-events-auto max-h-[85vh] overflow-y-auto scrollbar-thin"
       >
-        <div className="flex justify-between items-center w-full mb-4 pb-3 border-b border-zinc-800">
+        <div className="flex justify-between items-center gap-2 w-full mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-zinc-800">
           <div className="flex items-center gap-2">
             <Sparkles className={isBossWeaponReward ? "text-amber-400" : "text-cyan-400"} size={20} />
             <h1 className="text-sm md:text-base font-black tracking-widest text-white font-mono uppercase">
@@ -165,7 +165,7 @@ export default function UpgradeMenu({ upgrades, onSelect, playerWeapons, playerA
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => onSelect(upgrade)}
-              className={`relative overflow-hidden rounded-xl border transition-all duration-150 group cursor-pointer flex flex-col justify-between min-h-[160px] md:min-h-[175px] ${cardBorder}`}
+              className={`relative overflow-hidden rounded-xl border transition-all duration-150 group cursor-pointer flex flex-col justify-between min-h-[140px] sm:min-h-[160px] md:min-h-[175px] ${cardBorder}`}
             >
               {isActualMutation && (
                 <div className="w-full bg-amber-400 text-zinc-950 text-[10.5px] sm:text-xs font-mono font-black py-1.5 px-3 text-center uppercase tracking-wider flex items-center justify-center gap-1.5 border-b border-amber-500 shadow-sm shrink-0">
@@ -181,7 +181,7 @@ export default function UpgradeMenu({ upgrades, onSelect, playerWeapons, playerA
                 </div>
               )}
 
-              <div className="p-5 flex flex-col justify-between flex-1 gap-3">
+              <div className="p-3.5 sm:p-5 flex flex-col justify-between flex-1 gap-2.5 sm:gap-3">
                 <div className="flex justify-between items-center w-full gap-2">
                   <span className={`text-xs font-mono uppercase tracking-wider font-black px-2.5 py-1 rounded-md ${badgeBg}`}>
                     {rarityLabel} {typeLabel}

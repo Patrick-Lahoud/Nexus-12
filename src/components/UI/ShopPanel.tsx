@@ -549,7 +549,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
 
           {/* Deployment Mode Banner */}
           {isPlacing && (
-            <div className="fixed top-8 left-1/2 -translate-x-1/2 z-[60] pointer-events-auto bg-zinc-950/95 border-2 border-amber-400 p-4 px-7 rounded-2xl shadow-[0_0_60px_rgba(245,158,11,0.6)] text-center flex flex-col items-center gap-2 select-none">
+            <div className="fixed top-4 sm:top-8 left-1/2 -translate-x-1/2 z-[60] pointer-events-auto w-[min(92vw,560px)] bg-zinc-950/95 border-2 border-amber-400 p-3 px-4 sm:p-4 sm:px-7 rounded-2xl shadow-[0_0_60px_rgba(245,158,11,0.6)] text-center flex flex-col items-center gap-2 select-none">
               <div className="flex items-center gap-2.5 text-amber-300 font-mono font-black text-sm uppercase tracking-wider">
                 <span className="w-3 h-3 rounded-full bg-amber-400 animate-ping inline-block" />
                 <span>DEPLOY YOUR {engine.placingTurretType ? 'DEFENSE TURRET' : 'MINING DRILL'}</span>
@@ -576,28 +576,28 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-            className={`relative w-full max-w-2xl sm:w-[680px] h-full space-ui-bg border-l border-amber-500/30 p-6 flex flex-col justify-between overflow-x-hidden overflow-y-hidden shadow-[0_0_80px_rgba(245,158,11,0.25)] select-none transition-opacity duration-200 ${
+            className={`safe-area-panel relative w-full max-w-2xl sm:w-[680px] h-full space-ui-bg border-l border-amber-500/30 p-3.5 sm:p-6 flex flex-col justify-between overflow-x-hidden overflow-y-hidden shadow-[0_0_80px_rgba(245,158,11,0.25)] select-none transition-opacity duration-200 ${
               isPlacing ? 'opacity-0 pointer-events-none' : 'opacity-100'
             }`}
           >
             {/* Top Header */}
-            <div className="flex flex-col gap-3 pb-4 border-b border-zinc-800">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
-                    <Sparkles className="w-5 h-5" />
+            <div className="flex flex-col gap-2 sm:gap-3 pb-3 sm:pb-4 border-b border-zinc-800">
+              <div className="flex justify-between items-center gap-2">
+                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
+                    <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <div>
-                    <h2 className="text-lg font-black uppercase tracking-wider text-white font-mono flex items-center gap-2">
+                  <div className="min-w-0">
+                    <h2 className="text-xs sm:text-lg leading-tight font-black uppercase tracking-wide sm:tracking-wider text-white font-mono flex items-center gap-2">
                       {t('shop', {}, 'ARMORY & SYSTEMS SHOP')}
                     </h2>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                   {!isSandbox && (
-                    <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 rounded-xl text-amber-300 font-mono font-black text-base shadow-sm">
-                      <Coins className="w-4 h-4 text-amber-400 shrink-0" />
+                    <div className="flex items-center gap-1 sm:gap-2 bg-amber-500/10 border border-amber-500/30 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-amber-300 font-mono font-black text-xs sm:text-base shadow-sm whitespace-nowrap">
+                      <Coins className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
                       <span>{Math.round(currentCurrency).toLocaleString()} Cr</span>
                     </div>
                   )}
@@ -616,10 +616,10 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
               </div>
 
               {/* Shop Navigation Tabs */}
-              <div className="grid grid-cols-4 gap-2 bg-zinc-900/80 p-1.5 rounded-2xl border border-zinc-800">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-zinc-900/80 p-1 sm:p-1.5 rounded-2xl border border-zinc-800">
                 <button
                   onClick={() => setActiveTab('STATS')}
-                  className={`py-2 rounded-xl text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                  className={`py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
                     activeTab === 'STATS'
                       ? 'bg-amber-400 text-black shadow-[0_0_18px_rgba(251,191,36,0.5)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
@@ -631,7 +631,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
 
                 <button
                   onClick={() => setActiveTab('SKILLS')}
-                  className={`py-2 rounded-xl text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                  className={`py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
                     activeTab === 'SKILLS'
                       ? 'bg-cyan-400 text-black shadow-[0_0_18px_rgba(34,211,238,0.5)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
@@ -650,7 +650,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
 
                 <button
                   onClick={() => setActiveTab('DEFENSE')}
-                  className={`py-2 rounded-xl text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                  className={`py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
                     activeTab === 'DEFENSE'
                       ? 'bg-cyan-400 text-black shadow-[0_0_18px_rgba(34,211,238,0.5)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
@@ -669,7 +669,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
 
                 <button
                   onClick={() => setActiveTab('MINING')}
-                  className={`py-2 rounded-xl text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                  className={`py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
                     activeTab === 'MINING'
                       ? 'bg-emerald-400 text-black shadow-[0_0_18px_rgba(52,211,153,0.5)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
@@ -689,7 +689,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
             </div>
 
             {/* Tab Content */}
-            <div className="flex-1 overflow-y-auto overflow-x-hidden shop-scrollbar py-4 my-1">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden shop-scrollbar py-3 sm:py-4 my-1">
               {activeTab === 'STATS' && (
                 <div className="space-y-4">
                   {isSandbox && (
@@ -770,7 +770,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
                           } rounded-xl transition-all duration-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3.5 shadow-sm`}
                         >
                           {/* Left: Icon, Stat Label & Increment info */}
-                          <div className="flex items-center gap-2.5 min-w-[180px] shrink-0">
+                          <div className="flex items-center gap-2.5 min-w-0 sm:min-w-[180px] shrink-0">
                             <div className={`w-7 h-7 rounded-lg bg-black/60 border ${isHighlighted ? 'border-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.8)]' : 'border-zinc-800'} flex items-center justify-center shrink-0 transition-all`}>
                               <stat.icon className={`w-3.5 h-3.5 ${isHighlighted ? 'text-amber-300' : theme.iconText}`} />
                             </div>

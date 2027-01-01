@@ -541,7 +541,7 @@ export default function ClipMode({ config }: { config: ClipConfig }) {
     <div className="fixed inset-0 w-screen h-screen bg-black overflow-hidden select-none">
       <style>{CLIP_CSS}</style>
       <div className="clip-stage absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden">
-        <GameCanvas engine={engine} isPaused={!started} room={config.startRoom} />
+        <GameCanvas engine={engine} isPaused={!started} room={config.startRoom} fixedWorld />
       </div>
 
       {!started && (

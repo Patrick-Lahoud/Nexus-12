@@ -69,7 +69,7 @@ export default function TitleScreen({ onStart, highestRoom, onShowSettings, resu
   }, []);
 
   return (
-    <div ref={frameDimRef} className="absolute inset-0 bg-[#020205] flex flex-col items-center justify-between p-6 sm:p-8 z-[100] overflow-y-auto pointer-events-auto select-none">
+    <div ref={frameDimRef} className="absolute inset-0 bg-[#020205] flex flex-col items-center justify-between p-4 sm:p-8 z-[100] overflow-y-auto pointer-events-auto select-none">
       {/* Dynamic Simulation Background */}
       <TitleBackgroundBattle />
 
@@ -182,14 +182,14 @@ export default function TitleScreen({ onStart, highestRoom, onShowSettings, resu
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.1, duration: 0.5 }}
-              className="mb-8 relative"
+              className="mb-5 sm:mb-8 relative"
             >
 
               {/* EXPERIMENT (tentative rename to Nexus 12): demo title text in a
                   sci-fi display font (Space Mono). Revert by restoring the
                   "BOUNDLESS + t('logo_sub')" heading and removing the
                   --font-nexus theme entry in index.css. */}
-              <h1 style={{ textShadow: 'none', transition: 'text-shadow 0.4s' }} onMouseEnter={e => e.currentTarget.style.textShadow = '0 0 10px rgba(251,191,36,0.65), 0 0 22px rgba(245,158,11,0.5), 0 0 42px rgba(245,158,11,0.32)'} onMouseLeave={e => e.currentTarget.style.textShadow = 'none'} className="font-nexus not-italic text-7xl font-bold text-amber-400 tracking-widest leading-none mb-3 uppercase cursor-default">
+              <h1 style={{ textShadow: 'none', transition: 'text-shadow 0.4s' }} onMouseEnter={e => e.currentTarget.style.textShadow = '0 0 10px rgba(251,191,36,0.65), 0 0 22px rgba(245,158,11,0.5), 0 0 42px rgba(245,158,11,0.32)'} onMouseLeave={e => e.currentTarget.style.textShadow = 'none'} className="font-nexus not-italic text-5xl sm:text-7xl font-bold text-amber-400 tracking-wider sm:tracking-widest leading-none mb-2 sm:mb-3 uppercase cursor-default">
                 NEXUS-12
               </h1>
             </motion.div>
@@ -225,10 +225,10 @@ export default function TitleScreen({ onStart, highestRoom, onShowSettings, resu
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="flex-1 w-full flex flex-col items-center justify-center max-w-2xl sm:max-w-3xl z-10 gap-5"
+            className="flex-1 w-full flex flex-col items-center justify-center max-w-2xl sm:max-w-3xl z-10 gap-3 sm:gap-5"
           >
             {/* Header and Back Button */}
-            <div className="w-full flex items-center justify-between pb-3 border-b border-zinc-850">
+            <div className="w-full flex items-center justify-between gap-2 pb-2 sm:pb-3 border-b border-zinc-850">
               <button
                 onClick={() => {
                   gameAudio.playButtonClickSound();
@@ -246,7 +246,7 @@ export default function TitleScreen({ onStart, highestRoom, onShowSettings, resu
                     gameAudio.playButtonClickSound();
                     setShowAchievementsModal(true);
                   }}
-                  className="px-4 py-2 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-500/60 hover:border-amber-400 text-amber-300 font-black font-nexus text-xs sm:text-sm tracking-[0.05em] rounded-md transition-all flex items-center gap-2 cursor-pointer shadow-[0_0_15px_rgba(245,158,11,0.2)] hover:shadow-[0_0_25px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95 duration-150"
+                  className="px-3 sm:px-4 py-2 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-500/60 hover:border-amber-400 text-amber-300 font-black font-nexus text-[10px] sm:text-sm tracking-[0.05em] rounded-md transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer shadow-[0_0_15px_rgba(245,158,11,0.2)] hover:shadow-[0_0_25px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95 duration-150"
                   id="style-locker-btn"
                 >
                   <Palette size={16} className="text-amber-300 stroke-[2.5]" />
@@ -256,13 +256,13 @@ export default function TitleScreen({ onStart, highestRoom, onShowSettings, resu
             </div>
 
             {/* Mode Tabs */}
-            <div className="w-full bg-zinc-950/80 backdrop-blur-md border border-zinc-850 p-1.5 rounded-lg flex gap-1.5">
+            <div className="w-full bg-zinc-950/80 backdrop-blur-md border border-zinc-850 p-1 sm:p-1.5 rounded-lg flex gap-1 sm:gap-1.5">
               <button
                 onClick={() => {
                   gameAudio.playButtonClickSound();
                   setActiveTab('SURVIVAL');
                 }}
-                className={`flex-1 py-3 text-xs sm:text-sm font-black font-nexus tracking-[0.05em] transition-all rounded-md flex items-center justify-center gap-2 cursor-pointer ${
+                className={`flex-1 py-2 sm:py-3 text-[10px] sm:text-sm font-black font-nexus tracking-[0.05em] transition-all rounded-md flex items-center justify-center gap-1 sm:gap-2 cursor-pointer ${
                   activeTab === 'SURVIVAL'
                     ? 'bg-amber-500 text-black shadow-[0_0_18px_rgba(245,158,11,0.4)]'
                     : 'text-zinc-400 hover:text-white hover:bg-zinc-900/60'
@@ -276,7 +276,7 @@ export default function TitleScreen({ onStart, highestRoom, onShowSettings, resu
                   gameAudio.playButtonClickSound();
                   setActiveTab('HARDCORE');
                 }}
-                className={`flex-1 py-3 text-xs sm:text-sm font-black font-nexus tracking-[0.05em] transition-all rounded-md flex items-center justify-center gap-2 cursor-pointer ${
+                className={`flex-1 py-2 sm:py-3 text-[10px] sm:text-sm font-black font-nexus tracking-[0.05em] transition-all rounded-md flex items-center justify-center gap-1 sm:gap-2 cursor-pointer ${
                   activeTab === 'HARDCORE'
                     ? 'bg-red-600 text-white shadow-[0_0_18px_rgba(239,68,68,0.45)]'
                     : 'text-zinc-400 hover:text-white hover:bg-zinc-900/60'
@@ -290,7 +290,7 @@ export default function TitleScreen({ onStart, highestRoom, onShowSettings, resu
                   gameAudio.playButtonClickSound();
                   setActiveTab('SANDBOX');
                 }}
-                className={`flex-1 py-3 text-xs sm:text-sm font-black font-nexus tracking-[0.05em] transition-all rounded-md flex items-center justify-center gap-2 cursor-pointer ${
+                className={`flex-1 py-2 sm:py-3 text-[10px] sm:text-sm font-black font-nexus tracking-[0.05em] transition-all rounded-md flex items-center justify-center gap-1 sm:gap-2 cursor-pointer ${
                   activeTab === 'SANDBOX'
                     ? 'bg-zinc-800 text-purple-300 border border-purple-900/40 shadow-[0_0_15px_rgba(168,85,247,0.2)]'
                     : 'text-zinc-400 hover:text-white hover:bg-zinc-900/60'
@@ -302,7 +302,7 @@ export default function TitleScreen({ onStart, highestRoom, onShowSettings, resu
             </div>
 
             {/* Mode Content Box */}
-            <div className="w-full bg-zinc-950/90 backdrop-blur-md border border-zinc-850 p-6 sm:p-7 rounded-xl min-h-[380px] flex flex-col justify-between shadow-2xl">
+            <div className="w-full bg-zinc-950/90 backdrop-blur-md border border-zinc-850 p-4 sm:p-7 rounded-xl min-h-[340px] sm:min-h-[380px] flex flex-col justify-between shadow-2xl">
               <AnimatePresence mode="wait">
 
                 {activeTab === 'SURVIVAL' && (
@@ -357,7 +357,7 @@ export default function TitleScreen({ onStart, highestRoom, onShowSettings, resu
                             onStart('OVERDRIVE');
                           }
                         }}
-                        className="w-full py-4 bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-black font-nexus tracking-[0.05em] text-sm flex items-center justify-center gap-3 rounded-lg hover:brightness-110 cursor-pointer shadow-[0_0_25px_rgba(245,158,11,0.3)] transition-all"
+                        className="w-full py-3 sm:py-4 bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-black font-nexus tracking-[0.05em] text-xs sm:text-sm flex items-center justify-center gap-2 sm:gap-3 rounded-lg hover:brightness-110 cursor-pointer shadow-[0_0_25px_rgba(245,158,11,0.3)] transition-all"
                       >
                         <PlayCircle size={18} fill="currentColor" className="text-black" />
                         {t('deploy_survival')}

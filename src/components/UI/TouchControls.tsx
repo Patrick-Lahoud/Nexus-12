@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Zap } from 'lucide-react';
+import { Zap, Pause, Play } from 'lucide-react';
 import { GameEngine } from '../../game/engine';
 import { ALL_UPGRADES, EVOLVED_ABILITIES } from '../../game/upgrades';
 import { getControlCooldown } from './ControlShop';
@@ -9,6 +9,9 @@ interface TouchControlsProps {
   engine: GameEngine;
   /** Bumped whenever the loadout changes so buttons re-read the engine */
   tick: number;
+  /** True while the one-tap mobile pause is on */
+  paused?: boolean;
+  onTogglePause?: () => void;
 }
 
 /**
@@ -18,7 +21,7 @@ interface TouchControlsProps {
  *
  * Layout: joystick bottom-left, action cluster bottom-right — thumb zones.
  */
-export default function TouchControls({ engine, tick }: TouchControlsProps) {
+export default function TouchControls({ engine, tick, paused = false, onTogglePause }: TouchControlsProps) {
   const { t } = useLanguage();
   const [, forceRender] = useState(0);
 
@@ -53,7 +56,9 @@ export default function TouchControls({ engine, tick }: TouchControlsProps) {
     const c = joyState;
     const dx = e.clientX - c.cx;
     const dy = e.clientY - c.cy;
-    const max = 52; // px of deflection before the knob clamps
+    // Deflection range scales with the pad size (smaller pad on narrow phones).
+    const padWidth = joyRef.current?.clientWidth ?? 112;
+    const max = Math.max(36, padWidth * 0.4);
     const dist = Math.hypot(dx, dy);
     const clamped = Math.min(dist, max);
     const nx = dist > 0 ? dx / dist : 0;
@@ -133,8 +138,42 @@ export default function TouchControls({ engine, tick }: TouchControlsProps) {
     touchAction: 'none',
   };
 
+  const stopFiring = () => {
+    firePointerId.current = null;
+    if (fireRepeat.current !== null) {
+      clearInterval(fireRepeat.current);
+      fireRepeat.current = null;
+    }
+  };
+
   return (
     <div className="absolute inset-0 z-30 pointer-events-none select-none" aria-hidden={false}>
+      {/* Pause — top-right corner, clear of the thumbs and the rate counters */}
+      {onTogglePause && (
+        <button
+          onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); stopFiring(); engine.joystickX = 0; engine.joystickY = 0; setJoyState({ active: false, cx: 0, cy: 0, kx: 0, ky: 0 }); joyPointerId.current = null; onTogglePause(); }}
+          className="absolute top-2 right-2 z-50 w-11 h-11 rounded-full bg-zinc-950/85 border-2 border-cyan-500/50 text-cyan-200 flex items-center justify-center pointer-events-auto touch-none active:bg-cyan-500/25"
+          style={{ touchAction: 'none' }}
+          aria-label={paused ? 'Resume' : 'Pause'}
+        >
+          {paused ? <Play size={18} /> : <Pause size={18} />}
+        </button>
+      )}
+
+      {/* Paused curtain: tap anywhere to resume */}
+      {paused && onTogglePause && (
+        <div
+          onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); onTogglePause(); }}
+          className="absolute inset-0 z-40 pointer-events-auto touch-none bg-black/65 backdrop-blur-sm flex flex-col items-center justify-center gap-2"
+          role="button"
+          aria-label="Resume"
+        >
+          <Play size={34} className="text-cyan-300" />
+          <span className="font-mono font-black uppercase tracking-widest text-cyan-200 text-sm">Paused</span>
+          <span className="font-mono text-zinc-300 text-[11px] uppercase tracking-wider">Tap to resume</span>
+        </div>
+      )}
+
       {/* Joystick — bottom-left thumb zone */}
       <div
         ref={joyRef}
@@ -142,7 +181,7 @@ export default function TouchControls({ engine, tick }: TouchControlsProps) {
         onPointerMove={onJoyMove}
         onPointerUp={onJoyUp}
         onPointerCancel={onJoyUp}
-        className="absolute bottom-6 left-6 w-[128px] h-[128px] rounded-full pointer-events-auto touch-none"
+        className="absolute bottom-4 left-4 w-[112px] h-[112px] sm:bottom-6 sm:left-6 sm:w-[128px] sm:h-[128px] rounded-full pointer-events-auto touch-none"
         style={{
           background: 'radial-gradient(circle, rgba(34,211,238,0.08) 0%, rgba(0,0,0,0.35) 70%)',
           border: '2px solid rgba(34,211,238,0.35)',
@@ -156,7 +195,7 @@ export default function TouchControls({ engine, tick }: TouchControlsProps) {
         </div>
         {/* Knob */}
         <div
-          className="absolute top-1/2 left-1/2 w-14 h-14 rounded-full -ml-7 -mt-7 flex items-center justify-center"
+          className="absolute top-1/2 left-1/2 w-12 h-12 sm:w-14 sm:h-14 rounded-full -ml-6 -mt-6 sm:-ml-7 sm:-mt-7 flex items-center justify-center"
           style={{
             ...joyKnobStyle,
             background: joyState.active ? 'rgba(34,211,238,0.35)' : 'rgba(34,211,238,0.18)',
@@ -170,10 +209,10 @@ export default function TouchControls({ engine, tick }: TouchControlsProps) {
       </div>
 
       {/* Action cluster — bottom-right thumb zone */}
-      <div className="absolute bottom-6 right-6 flex flex-col items-center gap-3 pointer-events-auto">
+      <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col items-center gap-2 sm:gap-3 pointer-events-auto">
         {/* Abilities row (up to 5 compact buttons) */}
         {abilities.length > 0 && (
-          <div className="flex gap-2 justify-end w-full flex-wrap-reverse">
+          <div className="flex gap-1.5 sm:gap-2 justify-end w-full max-w-[140px] sm:max-w-none flex-wrap-reverse">
             {abilities.map((a, i) => {
               const cd = Math.max(0, a.cooldown - (now - a.lastUsed));
               const ready = cd <= 0;
@@ -183,7 +222,7 @@ export default function TouchControls({ engine, tick }: TouchControlsProps) {
                 <button
                   key={i}
                   onPointerDown={(e) => { e.stopPropagation(); triggerAbility(i); }}
-                  className={`relative w-12 h-12 rounded-xl font-black text-[10px] flex items-center justify-center border-2 touch-none transition-all ${
+                  className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl font-black text-[10px] flex items-center justify-center border-2 touch-none transition-all ${
                     ready
                       ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.4)]'
                       : 'bg-zinc-900/80 border-zinc-700 text-zinc-500'
@@ -205,12 +244,12 @@ export default function TouchControls({ engine, tick }: TouchControlsProps) {
         )}
 
         {/* Fire + secondary side by side */}
-        <div className="flex items-end gap-3">
+        <div className="flex items-end gap-2 sm:gap-3">
           {/* Right-slot control button */}
           {rightId && (
             <button
               onPointerDown={onRightTap}
-              className={`w-16 h-16 rounded-full font-black text-xs flex items-center justify-center border-2 touch-none ${
+              className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full font-black text-xs flex items-center justify-center border-2 touch-none ${
                 rightReady
                   ? 'bg-purple-500/25 border-purple-400 text-purple-200 shadow-[0_0_14px_rgba(192,132,252,0.35)]'
                   : 'bg-zinc-900/80 border-zinc-700 text-zinc-500'
@@ -233,7 +272,7 @@ export default function TouchControls({ engine, tick }: TouchControlsProps) {
             onPointerDown={onFireDown}
             onPointerUp={onFireUp}
             onPointerCancel={onFireUp}
-            className={`relative w-20 h-20 rounded-full font-black text-sm uppercase tracking-wider flex items-center justify-center border-2 touch-none ${
+            className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-full font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center border-2 touch-none ${
               leftReady
                 ? 'bg-cyan-500/30 border-cyan-300 text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.5)]'
                 : 'bg-zinc-900/80 border-zinc-700 text-zinc-400'

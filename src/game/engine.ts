@@ -811,6 +811,35 @@ export class GameEngine {
     this.pointerY = y;
   }
 
+  /**
+   * Resize the arena world (used when the game switches between landscape and
+   * portrait). Entity positions scale with the arena and stay in bounds.
+   */
+  resize(width: number, height: number) {
+    const w = Math.max(200, Math.round(width));
+    const h = Math.max(200, Math.round(height));
+    if (w === this.width && h === this.height) return;
+    const sx = w / this.width;
+    const sy = h / this.height;
+    this.width = w;
+    this.height = h;
+    const scalePos = (p: any, r = 0) => {
+      if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') return;
+      p.x = Math.max(r, Math.min(w - r, p.x * sx));
+      p.y = Math.max(r, Math.min(h - r, p.y * sy));
+    };
+    scalePos(this.player?.pos, 20);
+    for (const e of this.enemies) scalePos(e.pos, 20);
+    for (const p of this.projectiles) scalePos(p.pos, 0);
+    for (const t of this.turrets) scalePos(t.pos, 10);
+    for (const m of this.mines) scalePos(m.pos, 10);
+    for (const z of this.warpZones) scalePos(z.pos, 0);
+    for (const z of this.ionZones) scalePos(z.pos, 0);
+    for (const b of this.bombs) scalePos(b.pos, 0);
+    for (const b of this.pendingBombs) scalePos(b.pos ?? b.target, 0);
+    for (const c of this.clones) scalePos(c.pos, 0);
+  }
+
   constructor(width: number, height: number) {
     this.width = width;
     this.height = height;

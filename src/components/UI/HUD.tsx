@@ -47,34 +47,37 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
   const regenActive = Date.now() - regenFlashStartRef.current < 900;
 
   return (
-    <div className="flex justify-between items-end mb-4 border-b-2 border-zinc-800 pb-3 pointer-events-auto select-none">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-stretch bg-zinc-900/85 border border-zinc-800 rounded-lg overflow-hidden divide-x divide-zinc-800">
+    <div className="hud-root flex flex-col lg:flex-row lg:justify-between lg:items-end gap-1.5 lg:gap-4 mb-2 lg:mb-4 px-2 lg:px-0 border-b-2 border-zinc-800 pb-2 lg:pb-3 pointer-events-auto select-none shrink-0">
+      <div className="hud-left flex flex-col gap-1.5 lg:gap-2 min-w-0 order-1">
+        <div className="hud-toolbar flex items-stretch self-start bg-zinc-900/85 border border-zinc-800 rounded-lg overflow-hidden divide-x divide-zinc-800">
           {/* Compendium */}
           <button 
             onClick={() => { gameAudio.playButtonClickSound(); onShowCompendium(); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
+            aria-label={t('compendium_btn')}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 lg:px-3 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
           >
             <BookOpen size={13} className="text-cyan-400" />
-            <span className="text-[10px] uppercase tracking-wider">{t('compendium_btn')}</span>
+            <span className="hidden lg:inline text-[10px] uppercase tracking-wider">{t('compendium_btn')}</span>
           </button>
 
           {/* Settings */}
           <button 
             onClick={() => { gameAudio.playButtonClickSound(); onShowSettings(); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
+            aria-label={t('settings_btn')}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 lg:px-3 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
           >
             <Settings size={13} className="text-cyan-400 group-hover:rotate-45 transition-transform" />
-            <span className="text-[10px] uppercase tracking-wider">{t('settings_btn')}</span>
+            <span className="hidden lg:inline text-[10px] uppercase tracking-wider">{t('settings_btn')}</span>
           </button>
 
           {/* Handbook */}
           <button 
             onClick={() => { gameAudio.playButtonClickSound(); onShowGuidebook(); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
+            aria-label={t('handbook_btn')}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 lg:px-3 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
           >
             <HelpCircle size={13} className="text-cyan-400" />
-            <span className="text-[10px] uppercase tracking-wider">{t('handbook_btn')}</span>
+            <span className="hidden lg:inline text-[10px] uppercase tracking-wider">{t('handbook_btn')}</span>
           </button>
 
           {/* Quit */}
@@ -85,10 +88,11 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
               // Pause the simulation while the quit confirmation is open
               window.dispatchEvent(new CustomEvent('game_pause_request', { detail: { paused: true } }));
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-zinc-300 hover:text-red-400 hover:bg-red-950/40 font-bold transition-all cursor-pointer group"
+            aria-label={t('quit_btn')}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 lg:px-3 text-zinc-300 hover:text-red-400 hover:bg-red-950/40 font-bold transition-all cursor-pointer group"
           >
             <LogOut size={13} className="text-red-400" />
-            <span className="text-[10px] uppercase tracking-wider">{t('quit_btn')}</span>
+            <span className="hidden lg:inline text-[10px] uppercase tracking-wider">{t('quit_btn')}</span>
           </button>
 
           <AnimatePresence>
@@ -166,15 +170,15 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
           )}
         </div>
 
-        <h1 className="text-3xl sm:text-4xl font-black italic uppercase leading-none tracking-tight text-white mt-1">
+        <h1 className="hud-room text-xl lg:text-4xl font-black italic uppercase leading-none tracking-tight text-white lg:mt-1 whitespace-nowrap">
           {isSandbox ? t('sandbox_tab') : `${t('room_label')} ${room}`} 
-          <span className="text-zinc-400 ml-6 text-lg not-italic font-bold normal-case">
+          <span className="hud-room-sub text-zinc-400 ml-2 lg:ml-6 text-[11px] lg:text-lg not-italic font-bold normal-case">
             {isSandbox ? t('unlimited') : `${t('highest_room_label', {}, 'Highest Room')}: ${Math.max(highestRoom || 1, room)}`}
           </span>
         </h1>
       </div>
 
-      <div className="flex gap-4 items-center">
+      <div className="hud-right contents lg:flex lg:gap-4 lg:items-center">
         {/* Prominent Wide Shop Button */}
         <motion.button 
            onClick={() => { gameAudio.playButtonClickSound(); onShowShop(); }}
@@ -197,23 +201,23 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
              repeatDelay: 2.5,
              ease: "easeInOut"
            }}
-           className="relative bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-black border-2 border-amber-300 px-6 py-2.5 hover:brightness-110 transition-all flex items-center justify-between gap-4 group rounded-2xl shadow-[0_0_20px_rgba(245,158,11,0.4)] cursor-pointer min-w-[220px] sm:min-w-[260px]"
+           className="hud-shop order-3 lg:order-none relative w-full lg:w-auto bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-black border-2 border-amber-300 px-3 py-2 lg:px-6 lg:py-2.5 hover:brightness-110 transition-all flex items-center justify-between gap-2 lg:gap-4 group rounded-2xl shadow-[0_0_20px_rgba(245,158,11,0.4)] cursor-pointer min-w-0 lg:min-w-[260px]"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 flex items-center justify-center bg-black/15 text-amber-950 font-black rounded-xl shadow-inner group-hover:scale-110 transition-transform">
-               <ShoppingCart size={22} strokeWidth={2.8} />
+          <div className="flex items-center gap-2 lg:gap-3 min-w-0">
+            <div className="w-8 h-8 lg:w-10 lg:h-10 shrink-0 flex items-center justify-center bg-black/15 text-amber-950 font-black rounded-xl shadow-inner group-hover:scale-110 transition-transform">
+               <ShoppingCart size={18} strokeWidth={2.8} className="lg:w-[22px] lg:h-[22px]" />
             </div>
-            <div className="flex flex-col items-start text-left">
-              <span className="text-sm sm:text-base font-black uppercase text-amber-950 leading-none tracking-wider font-mono">
+            <div className="flex flex-col items-start text-left min-w-0">
+              <span className="text-xs lg:text-base font-black uppercase text-amber-950 leading-none tracking-wider font-mono">
                 {t('shop', {}, 'SHOP')}
               </span>
-              <span className="text-[10px] font-extrabold uppercase text-amber-900/80 leading-tight mt-0.5 tracking-tight">
+              <span className="hud-shop-sub text-[9px] lg:text-[10px] font-extrabold uppercase text-amber-900/80 leading-tight mt-0.5 tracking-tight whitespace-nowrap">
                 {t('core_upgrades', {}, 'UPGRADES & DEPLOYMENTS')}
               </span>
             </div>
           </div>
           
-          <div className="flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-xl border border-amber-900/30 text-black font-mono font-black text-sm sm:text-base shadow-sm shrink-0">
+          <div className="flex items-center gap-1 lg:gap-1.5 bg-black/20 px-2 lg:px-3 py-1 lg:py-1.5 rounded-xl border border-amber-900/30 text-black font-mono font-black text-xs lg:text-base shadow-sm shrink-0">
              {isSandbox ? (
                <span className="text-xs text-black uppercase">{t('unlocked', {}, 'FREE')}</span>
              ) : (
@@ -250,7 +254,7 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
 
         {/* Rebuilds Readout: plain label + indicator, matching the hull/hostiles style (no button chrome) */}
         {gameMode === 'OVERDRIVE' && typeof rebuildsLeft === 'number' && rebuildsLeft > 0 && (
-          <div className="flex flex-col items-end">
+          <div className="hud-rebuilds order-4 lg:order-none flex flex-col items-end">
             <p className="text-xs uppercase text-zinc-400 font-bold font-mono tracking-wider mb-1">{t('rebuilds_short', {}, 'Rebuilds')}</p>
             <div className="flex items-center gap-1.5 h-8">
               {[0, 1, 2].map(i => {
@@ -269,11 +273,11 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
         )}
 
         {/* Hull & Hostiles Readout */}
-        <div className="flex gap-6 text-right ml-2 items-center">
+        <div className="hud-hull order-2 lg:order-none flex justify-between lg:justify-end gap-4 lg:gap-6 text-right lg:ml-2 items-center w-full lg:w-auto">
           <div className="flex flex-col items-end">
-            <p className="text-xs uppercase text-zinc-400 font-bold mb-1 font-mono tracking-wider">{t('hull_integrity')}</p>
-            <div className="flex items-center gap-3">
-                <div className="w-32 sm:w-36 h-3 bg-zinc-800 rounded-full overflow-hidden relative border border-zinc-700">
+            <p className="text-[10px] lg:text-xs uppercase text-zinc-400 font-bold mb-0.5 lg:mb-1 font-mono tracking-wider">{t('hull_integrity')}</p>
+            <div className="flex items-center gap-2 lg:gap-3">
+                <div className="w-28 lg:w-36 h-2.5 lg:h-3 bg-zinc-800 rounded-full overflow-hidden relative border border-zinc-700">
                     {/* Ghost Health (Damage Indicator) */}
                     <motion.div 
                         initial={{ width: '100%' }}
@@ -310,15 +314,15 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
                         color: hpPercent < 30 ? '#ef4444' : '#f43f5e' 
                     }}
                     transition={{ color: { duration: 0.9, ease: 'easeOut' } }}
-                    className="text-2xl font-mono font-black"
+                    className="text-lg lg:text-2xl font-mono font-black"
                 >
-                    {Math.max(0, Math.ceil(hpPercent))}<span className="text-sm">%</span>
+                    {Math.max(0, Math.ceil(hpPercent))}<span className="text-xs lg:text-sm">%</span>
                 </motion.p>
             </div>
           </div>
           <div>
-            <p className="text-xs uppercase text-zinc-400 font-bold font-mono tracking-wider mb-1">{t('hostiles')}</p>
-            <p className="text-2xl font-mono text-white font-black">{engine.enemies.length}</p>
+            <p className="text-[10px] lg:text-xs uppercase text-zinc-400 font-bold font-mono tracking-wider mb-0.5 lg:mb-1">{t('hostiles')}</p>
+            <p className="text-lg lg:text-2xl font-mono text-white font-black">{engine.enemies.length}</p>
           </div>
         </div>
       </div>

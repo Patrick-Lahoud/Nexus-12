@@ -454,10 +454,52 @@ interface GameCanvasProps {
   engine: GameEngine;
   isPaused: boolean;
   room: number;
+  /** Clip mode owns its own world size and CSS sizing; leave the canvas untouched. */
+  fixedWorld?: boolean;
 }
 
-export default React.memo(function GameCanvas({ engine, isPaused, room }: GameCanvasProps) {
+export default React.memo(function GameCanvas({ engine, isPaused, room, fixedWorld = false }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [, setWorldTick] = useState(0);
+  const [portrait, setPortrait] = useState(false);
+
+  // RESPONSIVE WORLD: on a portrait screen the arena world becomes a tall
+  // portrait box that exactly matches the canvas box (about the same backing
+  // pixel count as 800x500), so the game fills the phone with no letterbox.
+  // Landscape keeps the original fixed 800x500 world and object-contain fit.
+  useEffect(() => {
+    if (fixedWorld) return;
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const apply = () => {
+      const cw = wrap.clientWidth;
+      const ch = wrap.clientHeight;
+      if (cw < 40 || ch < 40) return;
+      const isPortrait = ch > cw * 1.05;
+      let w = 800;
+      let h = 500;
+      if (isPortrait) {
+        w = 600;
+        // 640..1440 keeps the world close to the box aspect (no visible stretch)
+        // while bounding the backing pixel count on very tall screens.
+        h = Math.max(640, Math.min(1440, Math.round((w * ch) / cw / 2) * 2));
+      }
+      if (engine.width !== w || engine.height !== h) {
+        engine.resize(w, h);
+        setWorldTick(t => t + 1);
+      }
+      setPortrait(prev => (prev === isPortrait ? prev : isPortrait));
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(wrap);
+    window.addEventListener('orientationchange', apply);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('orientationchange', apply);
+    };
+  }, [engine, fixedWorld]);
   const bgGradsRef = useRef<{ width: number; height: number; neb1: CanvasGradient; neb2: CanvasGradient; vig?: CanvasGradient } | null>(null);
   const gridPatternRef = useRef<CanvasPattern | null>(null);
   const [settings, setSettings] = useState({
@@ -4832,16 +4874,39 @@ export default React.memo(function GameCanvas({ engine, isPaused, room }: GameCa
 
   };
 
-  // Coordinate scaling logic for pointers
+  // Coordinate scaling logic for pointers. Landscape uses object-contain, so
+  // the drawn arena can be smaller than the canvas element (letterbox bars);
+  // map through the real drawn content rect. Portrait fills the whole box.
   const getCanvasCoords = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
-    const scaleX = engine.width / rect.width;
-    const scaleY = engine.height / rect.height;
-    const x = (e.clientX - rect.left) * scaleX;
-    const y = (e.clientY - rect.top) * scaleY;
-    return { x, y };
+    if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
+    if (fixedWorld) {
+      // Clip mode: CSS object-fit fill; keep the original direct mapping.
+      const x = ((e.clientX - rect.left) * engine.width) / rect.width;
+      const y = ((e.clientY - rect.top) * engine.height) / rect.height;
+      return { x, y };
+    }
+    if (portrait) {
+      const x = ((e.clientX - rect.left) * engine.width) / rect.width;
+      const y = ((e.clientY - rect.top) * engine.height) / rect.height;
+      return {
+        x: Math.max(0, Math.min(engine.width, x)),
+        y: Math.max(0, Math.min(engine.height, y)),
+      };
+    }
+    const scale = Math.min(rect.width / engine.width, rect.height / engine.height);
+    const contentW = engine.width * scale;
+    const contentH = engine.height * scale;
+    const offX = (rect.width - contentW) / 2;
+    const offY = (rect.height - contentH) / 2;
+    const x = ((e.clientX - rect.left - offX) / contentW) * engine.width;
+    const y = ((e.clientY - rect.top - offY) / contentH) * engine.height;
+    return {
+      x: Math.max(0, Math.min(engine.width, x)),
+      y: Math.max(0, Math.min(engine.height, y)),
+    };
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -4872,15 +4937,18 @@ export default React.memo(function GameCanvas({ engine, isPaused, room }: GameCa
     } catch {}
   };
 
+  const fillPortrait = portrait && !fixedWorld;
   return (
-    <div className={`relative w-full h-full flex items-center justify-center ${settings.retroTheme ? 'retro-viewport' : ''}`}>
+    <div ref={wrapRef} className={`relative w-full h-full flex items-center justify-center ${settings.retroTheme ? 'retro-viewport' : ''}`}>
       <canvas
         ref={canvasRef}
         id="game-canvas"
         width={engine.width}
         height={engine.height}
-        style={{ aspectRatio: '800 / 500' }}
-        className={`${settings.retroTheme ? 'shadow-[0_0_35px_rgba(245,158,11,0.25)] bg-[#030306]' : 'shadow-2xl shadow-cyan-500/10 bg-[#020205]'} w-full h-full max-w-full max-h-full object-contain transition-all ${
+        style={fillPortrait ? { aspectRatio: 'auto' } : { aspectRatio: '800 / 500' }}
+        className={`${settings.retroTheme ? 'shadow-[0_0_35px_rgba(245,158,11,0.25)] bg-[#030306]' : 'shadow-2xl shadow-cyan-500/10 bg-[#020205]'} w-full h-full transition-all ${
+          fillPortrait ? 'block max-w-none max-h-none object-fill' : 'max-w-full max-h-full object-contain'
+        } ${
           (engine.gameMode === 'OVERDRIVE' || engine.gameMode === 'OVERDRIVE_SANDBOX') ? 'cursor-crosshair' : 'cursor-default'
         } touch-none`}
         onPointerDown={handlePointerDown}

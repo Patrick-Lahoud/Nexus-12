@@ -77,6 +77,7 @@ export default function App() {
   const retroTheme = false;
   const [room, setRoom] = useState(1);
   const [showShop, setShowShop] = useState(false);
+  const [touchPaused, setTouchPaused] = useState(false);
   const [showCompendium, setShowCompendium] = useState(false);
   const [showGuidebook, setShowGuidebook] = useState(false);
   const [showSandboxModal, setShowSandboxModal] = useState(false);
@@ -138,7 +139,10 @@ export default function App() {
 
   // Engine is stable across renders
   const engine = useMemo(() => new GameEngine(ENGINE_WIDTH, ENGINE_HEIGHT), []);
-  // TEMP-PROBE: expose engine for dev verification (remove before ship)
+  // Debug hook for automated checks (also used by the clip tooling pattern).
+  if (typeof window !== 'undefined') {
+    (window as unknown as { __nexus12?: { engine: GameEngine } }).__nexus12 = { engine };
+  }
 
   const score = isSandbox ? 0 : engine.enemiesKilled * 100;
 
@@ -165,8 +169,13 @@ export default function App() {
     isSandboxRef.current = isSandbox;
     statPickCountsRef.current = statPickCounts;
 
-    engine.isPaused = !isPlaying || showUpgrade || isGameOver || showShop || showCompendium || showSettings || showGuidebook || Boolean(unlockModalType) || showSandboxModal || quitConfirmOpenRef.current;
-  }, [engine, isPlaying, showUpgrade, isGameOver, showShop, showCompendium, showSettings, showGuidebook, unlockModalType, isSandbox, statPickCounts, showSandboxModal]);
+    engine.isPaused = !isPlaying || showUpgrade || isGameOver || showShop || showCompendium || showSettings || showGuidebook || Boolean(unlockModalType) || showSandboxModal || quitConfirmOpenRef.current || touchPaused;
+  }, [engine, isPlaying, showUpgrade, isGameOver, showShop, showCompendium, showSettings, showGuidebook, unlockModalType, isSandbox, statPickCounts, showSandboxModal, touchPaused]);
+
+  // Mobile pause never carries over to a new run or the title screen.
+  useEffect(() => {
+    if (!isPlaying) setTouchPaused(false);
+  }, [isPlaying]);
 
   // The HUD's quit confirmation pauses the game through this flag + event while open.
   const quitConfirmOpenRef = useRef(false);
@@ -1404,7 +1413,7 @@ export default function App() {
   };
 
   return (
-    <div className={`w-full h-screen text-white flex items-center justify-center p-2 sm:p-4 transition-colors duration-500 relative overflow-hidden bg-black safe-area-padding`} >
+    <div className={`w-full h-full text-white flex items-center justify-center p-2 sm:p-4 transition-colors duration-500 relative overflow-hidden bg-black safe-area-padding`} >
       <SiteBackgroundGrid />
       <div className={`relative z-10 w-full max-w-[1360px] h-full max-h-[820px] flex flex-col overflow-hidden transition-all duration-300 ${
         retroTheme 
@@ -1454,9 +1463,9 @@ export default function App() {
                   const shieldPct = (activeBoss.shieldHp && activeBoss.shieldHp > 0 && activeBoss.maxShieldHp) 
                     ? (activeBoss.shieldHp / activeBoss.maxShieldHp) * 100 : 0;
                   return (
-                    <div id="boss-health-bar-container" className="max-w-xl w-[92%] mx-auto mb-2 z-30 bg-zinc-950/90 border border-red-500/40 p-2.5 rounded-xl shadow-[0_0_20px_rgba(239,68,68,0.25)] flex flex-col gap-1.5 select-none pointer-events-none backdrop-blur-md animate-in fade-in duration-300">
-                      <div className="flex justify-between items-center text-[11px] font-black uppercase tracking-wider">
-                        <span className="text-white flex items-center gap-1.5 font-sans">
+                    <div id="boss-health-bar-container" className="max-w-xl w-[92%] mx-auto mb-1.5 sm:mb-2 z-30 bg-zinc-950/90 border border-red-500/40 p-2 sm:p-2.5 rounded-xl shadow-[0_0_20px_rgba(239,68,68,0.25)] flex flex-col gap-1 sm:gap-1.5 select-none pointer-events-none backdrop-blur-md animate-in fade-in duration-300">
+                      <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider">
+                        <span className="text-white flex items-center gap-1.5 font-sans min-w-0">
                           <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                           SECTOR BOSS: {activeBoss.bossSubtype || 'HOSTILE'}
                           {activeBoss.bossStage && activeBoss.bossStage > 1 && (
@@ -1465,7 +1474,7 @@ export default function App() {
                             </span>
                           )}
                         </span>
-                        <span className="text-zinc-400 font-mono text-[10px]">
+                        <span className="text-zinc-400 font-mono text-[9px] sm:text-[10px] whitespace-nowrap">
                           {Math.ceil(activeBoss.hp)} / {Math.ceil(activeBoss.maxHp)} ({Math.max(0, Math.round(hpPct))}%)
                         </span>
                       </div>
@@ -1492,24 +1501,24 @@ export default function App() {
 
                 {/* Arena Container */}
                 <div id="arena-container" className={`relative flex-1 overflow-hidden transition-colors duration-1000 ${retroTheme ? 'bg-[#030306]' : 'bg-black'} ${room % 10 === 0 ? 'shadow-[0_0_25px_rgba(220,38,38,0.25)]' : ''}`}>
-                  <GameCanvas engine={engine} isPaused={showUpgrade || isGameOver || showShop || showCompendium || showSettings || showGuidebook || Boolean(unlockModalType) || showSandboxModal} room={room} />
+                  <GameCanvas engine={engine} isPaused={showUpgrade || isGameOver || showShop || showCompendium || showSettings || showGuidebook || Boolean(unlockModalType) || showSandboxModal || touchPaused} room={room} />
                   
-                  {/* MOBILE: on-screen joystick + action buttons (touch devices only, hidden while paused/menus open) */}
+                  {/* MOBILE: on-screen joystick + action buttons (touch devices only, hidden while menus open) */}
                   {isTouch && !showUpgrade && !isGameOver && !showShop && !showCompendium && !showSettings && !showGuidebook && !showSandboxModal && (
-                    <TouchControls engine={engine} tick={tick} />
+                    <TouchControls engine={engine} tick={tick} paused={touchPaused} onTogglePause={() => setTouchPaused(p => !p)} />
                   )}
                   
-                  {/* Real-time Rate Indicators: DPS & Mining CPS */}
-                  <div className="absolute bottom-4 left-4 z-20 flex flex-row gap-2 select-none">
+                  {/* Real-time Rate Indicators: DPS & Mining CPS (top of arena on touch so they never sit under the joystick) */}
+                  <div className={`absolute z-20 flex flex-row gap-2 select-none ${isTouch ? 'top-2 left-2' : 'bottom-4 left-4'}`}>
                   {/* DPS Counter Overlay */}
-                  <div id="dps-counter" className="bg-zinc-950/80 border border-zinc-850 px-3 py-1.5 rounded-lg text-xs font-bold font-mono flex items-center gap-2 text-cyan-400 border-cyan-500/10 shadow-[0_0_12px_rgba(34,211,238,0.1)]">
+                  <div id="dps-counter" className="bg-zinc-950/80 border border-zinc-850 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold font-mono flex items-center gap-1.5 sm:gap-2 text-cyan-400 border-cyan-500/10 shadow-[0_0_12px_rgba(34,211,238,0.1)]">
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse inline-block shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
                     <span>DPS: {engine.getDPS()}</span>
                   </div>
 
                   {/* Credits Per Second Overlay */}
                   {engine.player.stats.isMinesUnlocked && (
-                    <div id="credits-sec-counter" className="bg-zinc-950/80 border border-zinc-850 px-3 py-1.5 rounded-lg text-xs font-bold font-mono flex items-center gap-2 text-emerald-400 border-emerald-500/10 shadow-[0_0_12px_rgba(16,185,129,0.1)]">
+                    <div id="credits-sec-counter" className="bg-zinc-950/80 border border-zinc-850 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold font-mono flex items-center gap-1.5 sm:gap-2 text-emerald-400 border-emerald-500/10 shadow-[0_0_12px_rgba(16,185,129,0.1)]">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
                       <span>CPS: +{engine.getMinersCPS()} Cr/s</span>
                     </div>
