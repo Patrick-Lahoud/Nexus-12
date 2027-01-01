@@ -105,7 +105,7 @@ export default function SettingsModal({ onClose }: SettingsModalProps) {
         </button>
 
         {/* Title */}
-        <div className="flex items-center gap-2.5 mb-6 pt-1">
+        <div className="flex items-center gap-2.5 mb-6 pt-1 pr-10">
           <Sliders className="w-6 h-6 text-cyan-400" />
           <h2 className="not-italic font-mono font-black uppercase tracking-wider text-xl m-0 text-white">
             {t('system_configurations', {}, 'System Configurations')}
@@ -135,7 +135,7 @@ export default function SettingsModal({ onClose }: SettingsModalProps) {
                 onClick={handleSoundMuteToggle}
                 className={`w-12 h-7 rounded-full transition-colors relative cursor-pointer outline-none shrink-0 ${soundMuted ? 'bg-zinc-800' : 'bg-cyan-500'}`}
               >
-                <div className={`w-5 h-5 rounded-full bg-white absolute top-1 transition-all ${soundMuted ? 'left-1' : 'right-1'}`} />
+                <div className={`w-5 h-5 rounded-full bg-white absolute top-1/2 -translate-y-1/2 transition-all ${soundMuted ? 'left-1' : 'right-1'}`} />
               </button>
             </div>
 
@@ -199,7 +199,7 @@ export default function SettingsModal({ onClose }: SettingsModalProps) {
                 onClick={handleHighContrastToggle}
                 className={`w-12 h-7 rounded-full transition-colors relative cursor-pointer outline-none shrink-0 ${highContrast ? 'bg-cyan-500' : 'bg-zinc-800'}`}
               >
-                <div className={`w-5 h-5 rounded-full bg-white absolute top-1 transition-all ${highContrast ? 'right-1' : 'left-1'}`} />
+                <div className={`w-5 h-5 rounded-full bg-white absolute top-1/2 -translate-y-1/2 transition-all ${highContrast ? 'right-1' : 'left-1'}`} />
               </button>
             </div>
 
@@ -216,7 +216,7 @@ export default function SettingsModal({ onClose }: SettingsModalProps) {
                 onClick={handleSimpleProjectilesToggle}
                 className={`w-12 h-7 rounded-full transition-colors relative cursor-pointer outline-none shrink-0 ${simpleProjectiles ? 'bg-cyan-500' : 'bg-zinc-800'}`}
               >
-                <div className={`w-5 h-5 rounded-full bg-white absolute top-1 transition-all ${simpleProjectiles ? 'right-1' : 'left-1'}`} />
+                <div className={`w-5 h-5 rounded-full bg-white absolute top-1/2 -translate-y-1/2 transition-all ${simpleProjectiles ? 'right-1' : 'left-1'}`} />
               </button>
             </div>
 

@@ -294,6 +294,13 @@ body {
   .safe-area-panel button {
     min-height: 44px;
   }
+  /* Settings, Handbook, Compendium, Locker, title icons and every other
+     popup button are at least a 44px tap target on phones. Desktop is
+     unchanged. */
+  button {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 /* Short landscape phones (for example 844x390): one compact HUD row, so the
