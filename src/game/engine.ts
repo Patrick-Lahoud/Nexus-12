@@ -1840,14 +1840,24 @@ export class GameEngine {
     }
 
         // MOBILE: analog joystick steering (Desktop leaves the vector at 0,0).
-        // Accelerate toward the stick direction; deflection magnitude scales force.
+        // Accelerate toward the stick direction; deflection magnitude scales
+        // force. Force is gentler than before and speed is capped, so small
+        // stick moves give fine steering instead of a fast dash.
         if (this.joystickX !== 0 || this.joystickY !== 0) {
             const mag = Math.hypot(this.joystickX, this.joystickY);
             const nx = this.joystickX / (mag || 1);
             const ny = this.joystickY / (mag || 1);
-            const steerForce = 2600 * (this.player.stats.speed || 1.0) * Math.min(1, mag) * dt;
+            const steerForce = 1800 * (this.player.stats.speed || 1.0) * Math.min(1, mag) * dt;
             this.player.vel.x += nx * steerForce;
             this.player.vel.y += ny * steerForce;
+            // Speed cap while the stick is held: the blade stays easy to read
+            // and to stop. Well under the tether limit.
+            const maxJoystickSpeed = 620 * (this.player.stats.speed || 1.0);
+            const joySpeed = Math.hypot(this.player.vel.x, this.player.vel.y);
+            if (joySpeed > maxJoystickSpeed) {
+                this.player.vel.x = (this.player.vel.x / joySpeed) * maxJoystickSpeed;
+                this.player.vel.y = (this.player.vel.y / joySpeed) * maxJoystickSpeed;
+            }
         }
 
         if (this.isTetherActive) {

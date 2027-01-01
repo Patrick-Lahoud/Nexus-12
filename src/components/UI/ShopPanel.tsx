@@ -608,7 +608,8 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
                   )}
                   <button 
                     onClick={() => { gameAudio.playButtonClickSound(); onClose(); }} 
-                    className="p-2 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 hover:text-white text-zinc-400 rounded-xl transition-colors cursor-pointer"
+                    className="p-2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 hover:text-white text-zinc-400 rounded-xl transition-colors cursor-pointer"
+                    aria-label="Close shop"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -619,7 +620,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-zinc-900/80 p-1 sm:p-1.5 rounded-2xl border border-zinc-800">
                 <button
                   onClick={() => setActiveTab('STATS')}
-                  className={`py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
+                  className={`py-1.5 sm:py-2 px-1 min-h-[44px] sm:min-h-0 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
                     activeTab === 'STATS'
                       ? 'bg-amber-400 text-black shadow-[0_0_18px_rgba(251,191,36,0.5)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
@@ -631,7 +632,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
 
                 <button
                   onClick={() => setActiveTab('SKILLS')}
-                  className={`py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
+                  className={`py-1.5 sm:py-2 px-1 min-h-[44px] sm:min-h-0 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
                     activeTab === 'SKILLS'
                       ? 'bg-cyan-400 text-black shadow-[0_0_18px_rgba(34,211,238,0.5)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
@@ -650,7 +651,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
 
                 <button
                   onClick={() => setActiveTab('DEFENSE')}
-                  className={`py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
+                  className={`py-1.5 sm:py-2 px-1 min-h-[44px] sm:min-h-0 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
                     activeTab === 'DEFENSE'
                       ? 'bg-cyan-400 text-black shadow-[0_0_18px_rgba(34,211,238,0.5)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
@@ -669,7 +670,7 @@ export const ShopPanel: React.FC<ShopPanelProps> = ({ engine, isOpen, onClose, i
 
                 <button
                   onClick={() => setActiveTab('MINING')}
-                  className={`py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
+                  className={`py-1.5 sm:py-2 px-1 min-h-[44px] sm:min-h-0 rounded-xl text-[10px] sm:text-xs font-black font-mono uppercase transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap ${
                     activeTab === 'MINING'
                       ? 'bg-emerald-400 text-black shadow-[0_0_18px_rgba(52,211,153,0.5)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'

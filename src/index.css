@@ -289,6 +289,11 @@ body {
     padding-left: max(0.875rem, env(safe-area-inset-left, 0px));
     padding-right: max(0.875rem, env(safe-area-inset-right, 0px));
   }
+  /* Shop (and its skills/defense/mining panels): every buy/equip button is a
+     full 44px tap target on phones. Desktop is unchanged. */
+  .safe-area-panel button {
+    min-height: 44px;
+  }
 }
 
 /* Short landscape phones (for example 844x390): one compact HUD row, so the

@@ -212,7 +212,7 @@ export default function TouchControls({ engine, tick, paused = false, onTogglePa
       <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col items-center gap-2 sm:gap-3 pointer-events-auto">
         {/* Abilities row (up to 5 compact buttons) */}
         {abilities.length > 0 && (
-          <div className="flex gap-1.5 sm:gap-2 justify-end w-full max-w-[140px] sm:max-w-none flex-wrap-reverse">
+          <div className="flex gap-1.5 sm:gap-2 justify-end w-full max-w-[150px] sm:max-w-none flex-wrap-reverse">
             {abilities.map((a, i) => {
               const cd = Math.max(0, a.cooldown - (now - a.lastUsed));
               const ready = cd <= 0;
@@ -222,7 +222,7 @@ export default function TouchControls({ engine, tick, paused = false, onTogglePa
                 <button
                   key={i}
                   onPointerDown={(e) => { e.stopPropagation(); triggerAbility(i); }}
-                  className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl font-black text-[10px] flex items-center justify-center border-2 touch-none transition-all ${
+                  className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl font-black text-[10px] flex items-center justify-center border-2 touch-none transition-all ${
                     ready
                       ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.4)]'
                       : 'bg-zinc-900/80 border-zinc-700 text-zinc-500'

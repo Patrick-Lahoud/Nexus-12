@@ -3,6 +3,7 @@ import { GameEngine } from '../game/engine.ts';
 import { useGameLoop } from '../hooks/useGameLoop.ts';
 import { EntityType, WeaponType, AbilityType } from '../game/types.ts';
 import { getSkinById, SkinDef } from '../game/skins.ts';
+import { isTouchDevice } from '../game/touch.ts';
 
 // Draws a skin's unique pattern on a ball of the given radius, centered at (cx, cy).
 // Used by the in-game player render and the locker preview so both stay identical.
@@ -463,11 +464,15 @@ export default React.memo(function GameCanvas({ engine, isPaused, room, fixedWor
   const wrapRef = useRef<HTMLDivElement>(null);
   const [, setWorldTick] = useState(0);
   const [portrait, setPortrait] = useState(false);
+  const [wideTouch, setWideTouch] = useState(false);
 
   // RESPONSIVE WORLD: on a portrait screen the arena world becomes a tall
   // portrait box that exactly matches the canvas box (about the same backing
   // pixel count as 800x500), so the game fills the phone with no letterbox.
-  // Landscape keeps the original fixed 800x500 world and object-contain fit.
+  // On a WIDE TOUCH screen (landscape phone) the world becomes a wider arena
+  // with the same height (500), so it fills the screen instead of showing
+  // side bars. Desktop (fine pointer) keeps the original fixed 800x500 world
+  // and object-contain fit.
   useEffect(() => {
     if (fixedWorld) return;
     const wrap = wrapRef.current;
@@ -477,6 +482,7 @@ export default React.memo(function GameCanvas({ engine, isPaused, room, fixedWor
       const ch = wrap.clientHeight;
       if (cw < 40 || ch < 40) return;
       const isPortrait = ch > cw * 1.05;
+      const isWideTouch = !isPortrait && isTouchDevice() && cw / ch > 1.75;
       let w = 800;
       let h = 500;
       if (isPortrait) {
@@ -484,12 +490,18 @@ export default React.memo(function GameCanvas({ engine, isPaused, room, fixedWor
         // 640..1440 keeps the world close to the box aspect (no visible stretch)
         // while bounding the backing pixel count on very tall screens.
         h = Math.max(640, Math.min(1440, Math.round((w * ch) / cw / 2) * 2));
+      } else if (isWideTouch) {
+        h = 500;
+        // 900..1400 keeps the world close to the box aspect and caps the
+        // backing pixel count (about 0.7 MP at most) for mobile frame rate.
+        w = Math.max(900, Math.min(1400, Math.round((h * cw) / ch / 2) * 2));
       }
       if (engine.width !== w || engine.height !== h) {
         engine.resize(w, h);
         setWorldTick(t => t + 1);
       }
       setPortrait(prev => (prev === isPortrait ? prev : isPortrait));
+      setWideTouch(prev => (prev === isWideTouch ? prev : isWideTouch));
     };
     apply();
     const ro = new ResizeObserver(apply);
@@ -4888,7 +4900,7 @@ export default React.memo(function GameCanvas({ engine, isPaused, room, fixedWor
       const y = ((e.clientY - rect.top) * engine.height) / rect.height;
       return { x, y };
     }
-    if (portrait) {
+    if (portrait || wideTouch) {
       const x = ((e.clientX - rect.left) * engine.width) / rect.width;
       const y = ((e.clientY - rect.top) * engine.height) / rect.height;
       return {
@@ -4937,7 +4949,7 @@ export default React.memo(function GameCanvas({ engine, isPaused, room, fixedWor
     } catch {}
   };
 
-  const fillPortrait = portrait && !fixedWorld;
+  const fillPortrait = (portrait || wideTouch) && !fixedWorld;
   return (
     <div ref={wrapRef} className={`relative w-full h-full flex items-center justify-center ${settings.retroTheme ? 'retro-viewport' : ''}`}>
       <canvas

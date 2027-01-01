@@ -54,7 +54,7 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
           <button 
             onClick={() => { gameAudio.playButtonClickSound(); onShowCompendium(); }}
             aria-label={t('compendium_btn')}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 lg:px-3 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
+            className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 lg:px-3 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
           >
             <BookOpen size={13} className="text-cyan-400" />
             <span className="hidden lg:inline text-[10px] uppercase tracking-wider">{t('compendium_btn')}</span>
@@ -64,7 +64,7 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
           <button 
             onClick={() => { gameAudio.playButtonClickSound(); onShowSettings(); }}
             aria-label={t('settings_btn')}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 lg:px-3 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
+            className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 lg:px-3 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
           >
             <Settings size={13} className="text-cyan-400 group-hover:rotate-45 transition-transform" />
             <span className="hidden lg:inline text-[10px] uppercase tracking-wider">{t('settings_btn')}</span>
@@ -74,7 +74,7 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
           <button 
             onClick={() => { gameAudio.playButtonClickSound(); onShowGuidebook(); }}
             aria-label={t('handbook_btn')}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 lg:px-3 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
+            className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 lg:px-3 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 text-zinc-300 hover:text-cyan-300 hover:bg-zinc-800 font-bold transition-all cursor-pointer group"
           >
             <HelpCircle size={13} className="text-cyan-400" />
             <span className="hidden lg:inline text-[10px] uppercase tracking-wider">{t('handbook_btn')}</span>
@@ -89,7 +89,7 @@ export default function HUD({ engine, room, score, highestRoom = 1, onShowShop, 
               window.dispatchEvent(new CustomEvent('game_pause_request', { detail: { paused: true } }));
             }}
             aria-label={t('quit_btn')}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 lg:px-3 text-zinc-300 hover:text-red-400 hover:bg-red-950/40 font-bold transition-all cursor-pointer group"
+            className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 lg:px-3 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 text-zinc-300 hover:text-red-400 hover:bg-red-950/40 font-bold transition-all cursor-pointer group"
           >
             <LogOut size={13} className="text-red-400" />
             <span className="hidden lg:inline text-[10px] uppercase tracking-wider">{t('quit_btn')}</span>
